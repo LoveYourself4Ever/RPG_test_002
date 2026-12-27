@@ -9,6 +9,7 @@ Jeu de RPG d'action original jouable dans le navigateur. L'histoire, les personn
 - Une histoire originale autour des trois lanternes d'Auralis
 - Des ennemis, des dialogues, des personnages détaillés et un boss final
 - Des textures HD 1K sous licence CC0
+- Des sprites HD texturés pour le héros, les PNJ et les monstres
 - Des commandes clavier, souris et tactiles pour iPad
 
 ## Lancer le jeu

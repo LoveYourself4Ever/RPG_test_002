@@ -19,7 +19,12 @@
   const textureSources = {
     ground: "assets/textures/ground037_color.jpg",
     rock: "assets/textures/rock030_color.jpg",
-    paving: "assets/textures/pavingstones070_color.jpg"
+    paving: "assets/textures/pavingstones070_color.jpg",
+    hero: "assets/sprites/hero.png",
+    npc: "assets/sprites/npc.png",
+    shade: "assets/sprites/shade.png",
+    wraith: "assets/sprites/wraith.png",
+    boss: "assets/sprites/boss.png"
   };
 
   const DIFFICULTIES = {
@@ -542,7 +547,7 @@
       drawLantern(room.lantern, timestamp);
     }
     for (const npc of room.npcs) {
-      drawNpc(npc);
+      drawNpc(npc, timestamp);
     }
     for (const enemy of enemies) {
       if (!enemy.dead) {
@@ -620,7 +625,7 @@
     ctx.stroke();
   }
 
-  function drawNpc(npc) {
+  function drawNpcFallback(npc) {
     const position = tileCenter(npc.x, npc.y);
     ctx.save();
     ctx.translate(position.x, position.y);
@@ -688,7 +693,7 @@
     }
   }
 
-  function drawEnemy(enemy, timestamp) {
+  function drawEnemyFallback(enemy, timestamp) {
     ctx.save();
     ctx.translate(enemy.x, enemy.y);
     if (enemy.kind === "boss") {
@@ -727,16 +732,10 @@
       ctx.fillRect(4, -4, 4, 4);
     }
     ctx.restore();
-    if (enemy.health < enemy.maxHealth) {
-      const width = enemy.kind === "boss" ? 72 : 44;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-      ctx.fillRect(enemy.x - width / 2, enemy.y - enemy.radius - 16, width, 6);
-      ctx.fillStyle = "#ff7b8a";
-      ctx.fillRect(enemy.x - width / 2, enemy.y - enemy.radius - 16, width * (enemy.health / enemy.maxHealth), 6);
-    }
+    drawEnemyHealth(enemy);
   }
 
-  function drawPlayer(timestamp) {
+  function drawPlayerFallback(timestamp) {
     const bob = player.moving ? Math.sin(player.walkTime) * 2 : Math.sin(timestamp / 500) * 0.6;
     const step = player.moving ? Math.sin(player.walkTime) * 4 : 0;
     ctx.save();
@@ -832,6 +831,81 @@
     ctx.lineTo(46, 0);
     ctx.stroke();
     ctx.restore();
+    ctx.restore();
+    if (player.attackTimer > 0) {
+      const angle = directions[player.facing].angle;
+      ctx.strokeStyle = "rgba(255, 227, 161, 0.9)";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, 62, angle - 0.65, angle + 0.65);
+      ctx.stroke();
+    }
+  }
+
+  function drawSprite(image, x, y, size, top, bob = 0) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, x - size / 2, y + top + bob, size, size);
+    ctx.restore();
+  }
+
+  function drawEnemyHealth(enemy) {
+    if (enemy.health >= enemy.maxHealth) {
+      return;
+    }
+    const width = enemy.kind === "boss" ? 72 : 44;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillRect(enemy.x - width / 2, enemy.y - enemy.radius - 16, width, 6);
+    ctx.fillStyle = "#ff7b8a";
+    ctx.fillRect(enemy.x - width / 2, enemy.y - enemy.radius - 16, width * (enemy.health / enemy.maxHealth), 6);
+  }
+
+  function drawNpc(npc, timestamp) {
+    if (!textures.npc) {
+      drawNpcFallback(npc);
+      return;
+    }
+    const position = tileCenter(npc.x, npc.y);
+    const bob = Math.sin(timestamp / 600 + npc.x) * 1.5;
+    drawSprite(textures.npc, position.x, position.y, 84, -42, bob);
+    if (player && Math.hypot(player.x - position.x, player.y - position.y) < 110) {
+      ctx.font = "600 16px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      const width = ctx.measureText(npc.name).width;
+      ctx.fillStyle = "rgba(5, 10, 18, 0.78)";
+      ctx.fillRect(position.x - width / 2 - 8, position.y - 64, width + 16, 26);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(npc.name, position.x, position.y - 46);
+    }
+  }
+
+  function drawEnemy(enemy, timestamp) {
+    const image = textures[enemy.kind];
+    if (!image) {
+      drawEnemyFallback(enemy, timestamp);
+      return;
+    }
+    const sizes = { boss: 140, wraith: 96, shade: 84 };
+    const tops = { boss: -92, wraith: -58, shade: -50 };
+    const size = sizes[enemy.kind] || 84;
+    const top = tops[enemy.kind] || -50;
+    const bob = Math.sin(timestamp / 240 + enemy.x) * 2;
+    drawSprite(image, enemy.x, enemy.y, size, top, bob);
+    drawEnemyHealth(enemy);
+  }
+
+  function drawPlayer(timestamp) {
+    if (!textures.hero) {
+      drawPlayerFallback(timestamp);
+      return;
+    }
+    const bob = player.moving ? Math.sin(player.walkTime) * 2 : Math.sin(timestamp / 500) * 0.6;
+    ctx.save();
+    if (player.invulnerable > 0 && Math.floor(timestamp / 90) % 2 === 0) {
+      ctx.globalAlpha = 0.35;
+    }
+    drawSprite(textures.hero, player.x, player.y, 76, -44, bob);
     ctx.restore();
     if (player.attackTimer > 0) {
       const angle = directions[player.facing].angle;

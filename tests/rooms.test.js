@@ -43,10 +43,16 @@ const lanternRooms = ROOMS.filter((room) => room.lantern).map((room) => room.id)
 assert.deepEqual(lanternRooms, [3, 6, 9], "Les trois lanternes doivent être dans les salles 3, 6 et 9");
 assert.equal(ROOMS[9].enemies.filter((enemy) => enemy.type === "boss").length, 1, "La salle 10 doit contenir le boss");
 
-for (const file of ["ground037_color.jpg", "rock030_color.jpg", "pavingstones070_color.jpg"]) {
+for (const file of ["ground037_color.jpg", "rock030_color.jpg", "pavingstones070_color.jpg", "fabric030_color.jpg"]) {
   const asset = path.join(__dirname, "..", "assets", "textures", file);
   assert.ok(fs.existsSync(asset), `Texture manquante : ${file}`);
   assert.ok(fs.statSync(asset).size > 100000, `Texture invalide : ${file}`);
+}
+
+for (const file of ["hero.png", "npc.png", "shade.png", "wraith.png", "boss.png"]) {
+  const asset = path.join(__dirname, "..", "assets", "sprites", file);
+  assert.ok(fs.existsSync(asset), `Sprite manquant : ${file}`);
+  assert.ok(fs.statSync(asset).size > 10000, `Sprite invalide : ${file}`);
 }
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -55,4 +61,4 @@ for (const difficulty of ["easy", "normal", "hard"]) {
   assert.match(html, new RegExp(`data-difficulty="${difficulty}"`), `Difficulté manquante : ${difficulty}`);
 }
 
-console.log("Tests réussis : 10 salles accessibles, menu titre, 3 difficultés, entités libres, boss et textures présentes.");
+console.log("Tests réussis : 10 salles accessibles, menu titre, 3 difficultés, sprites HD, boss et textures présentes.");

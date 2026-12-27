@@ -28,3 +28,4 @@ jobs:
           sleep 1
           curl --fail --silent --show-error http://127.0.0.1:8765/ | grep -F "Les Lanternes d'Auralis"
           curl --fail --silent --show-error http://127.0.0.1:8765/src/game.js | grep -F "function performAttack"
+          curl --fail --silent --show-error http://127.0.0.1:8765/assets/sprites/hero.png > /dev/null
