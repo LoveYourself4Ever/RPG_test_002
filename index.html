@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#101827">
+  <title>Les Lanternes d'Auralis</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div>
+        <span class="hud-label">Salle</span>
+        <strong id="room-name">Auralis</strong>
+      </div>
+      <div id="hearts" aria-label="Points de vie"></div>
+      <div>
+        <span class="hud-label">Lanternes</span>
+        <strong id="lantern-count">0 / 3</strong>
+      </div>
+    </header>
+    <main id="game-shell">
+      <canvas id="game" width="1280" height="720" aria-label="Jeu Les Lanternes d'Auralis"></canvas>
+      <section id="overlay" class="overlay">
+        <p class="eyebrow">RPG d'action original</p>
+        <h1>Les Lanternes d'Auralis</h1>
+        <p id="overlay-text">Le ciel s'éteint au-dessus du village. Traverse dix salles, rallume les trois lanternes et scelle la Faille.</p>
+        <button id="start-button" type="button">Commencer l'aventure</button>
+      </section>
+      <section id="dialogue" class="dialogue hidden" aria-live="polite">
+        <strong id="dialogue-speaker"></strong>
+        <p id="dialogue-text"></p>
+        <button id="dialogue-button" type="button">Continuer</button>
+      </section>
+      <div id="touch-controls" aria-label="Commandes tactiles">
+        <div class="dpad">
+          <button type="button" data-move="north" aria-label="Haut">▲</button>
+          <button type="button" data-move="west" aria-label="Gauche">◀</button>
+          <button type="button" data-move="south" aria-label="Bas">▼</button>
+          <button type="button" data-move="east" aria-label="Droite">▶</button>
+        </div>
+        <div class="actions">
+          <button type="button" data-action="attack" aria-label="Attaquer">⚔</button>
+          <button type="button" data-action="interact" aria-label="Interagir">E</button>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <span>Clavier : WASD ou flèches pour bouger, Espace pour attaquer, E pour interagir.</span>
+      <span>Tactile : utilise les commandes à l'écran.</span>
+    </footer>
+  </div>
+  <script src="src/rooms.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
