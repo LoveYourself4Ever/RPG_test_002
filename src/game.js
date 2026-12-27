@@ -13,11 +13,40 @@
   const roomName = document.getElementById("room-name");
   const hearts = document.getElementById("hearts");
   const lanternCount = document.getElementById("lantern-count");
+  const difficultyDescription = document.getElementById("difficulty-description");
+  const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 
   const textureSources = {
     ground: "assets/textures/ground037_color.jpg",
     rock: "assets/textures/rock030_color.jpg",
     paving: "assets/textures/pavingstones070_color.jpg"
+  };
+
+  const DIFFICULTIES = {
+    easy: {
+      label: "Facile",
+      maxHealth: 8,
+      enemyHealthBonus: -1,
+      damageBonus: -1,
+      enemySpeed: 0.85,
+      description: "Plus de vie et ennemis affaiblis pour découvrir l’histoire."
+    },
+    normal: {
+      label: "Normal",
+      maxHealth: 6,
+      enemyHealthBonus: 0,
+      damageBonus: 0,
+      enemySpeed: 1,
+      description: "L’équilibre prévu pour une aventure complète."
+    },
+    hard: {
+      label: "Difficile",
+      maxHealth: 4,
+      enemyHealthBonus: 1,
+      damageBonus: 1,
+      enemySpeed: 1.15,
+      description: "Peu de vie et ennemis renforcés pour les joueurs expérimentés."
+    }
   };
 
   const textures = {};
@@ -38,6 +67,8 @@
   let lastFrame = 0;
   let cameraShake = 0;
   let victoryTimer = 0;
+  let selectedDifficulty = "normal";
+  let difficulty = DIFFICULTIES.normal;
 
   const directions = {
     north: { x: 0, y: -1, angle: -Math.PI / 2 },
@@ -64,9 +95,11 @@
       y: position.y,
       radius: 18,
       speed: 220,
-      health: 6,
-      maxHealth: 6,
+      health: difficulty.maxHealth,
+      maxHealth: difficulty.maxHealth,
       facing: "east",
+      moving: false,
+      walkTime: 0,
       attackTimer: 0,
       attackCooldown: 0,
       attackId: 0,
@@ -136,15 +169,21 @@
     enemies = room.enemies
       .map((enemy, index) => {
         const position = tileCenter(enemy.x, enemy.y);
-        const type = enemy.type === "boss"
+        const kind = enemy.type;
+        const base = kind === "boss"
           ? { radius: 34, speed: 55, health: 12, damage: 2, name: "Le Cœur de Nuit" }
-          : enemy.type === "wraith"
+          : kind === "wraith"
             ? { radius: 22, speed: 62, health: 3, damage: 1, name: "Brume" }
             : { radius: 20, speed: 78, health: 2, damage: 1, name: "Ombre" };
+        const health = Math.max(1, base.health + difficulty.enemyHealthBonus);
         return {
           ...position,
-          ...type,
-          maxHealth: type.health,
+          ...base,
+          kind,
+          health,
+          maxHealth: health,
+          damage: Math.max(1, base.damage + difficulty.damageBonus),
+          speed: base.speed * difficulty.enemySpeed,
           key: `${room.id}:${index}`,
           dead: defeatedEnemies.has(`${room.id}:${index}`),
           lastHitAttack: -1
@@ -224,6 +263,20 @@
     }
   }
 
+  function selectDifficulty(name) {
+    if (!DIFFICULTIES[name]) {
+      return;
+    }
+    selectedDifficulty = name;
+    difficulty = DIFFICULTIES[name];
+    difficultyButtons.forEach((button) => {
+      const selected = button.dataset.difficulty === name;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    difficultyDescription.textContent = difficulty.description;
+  }
+
   function showOverlay(eyebrow, title, text, buttonLabel, action) {
     overlayEyebrow.textContent = eyebrow;
     overlayTitle.textContent = title;
@@ -237,6 +290,7 @@
     lanternsLit.clear();
     defeatedEnemies.clear();
     visitedRooms.clear();
+    difficulty = DIFFICULTIES[selectedDifficulty];
     player = createPlayer(ROOMS[0]);
     currentRoomIndex = 0;
     victoryTimer = 0;
@@ -301,7 +355,7 @@
       if (enemy.health <= 0) {
         enemy.dead = true;
         defeatedEnemies.add(enemy.key);
-        if (enemy.type?.name === "Le Cœur de Nuit" || enemy.maxHealth === 12) {
+        if (enemy.kind === "boss") {
           victoryTimer = 1;
         }
       }
@@ -352,33 +406,34 @@
   function checkRoomTransition() {
     const room = currentRoom();
     const bottom = MAP_OFFSET_Y + ROOM_HEIGHT * TILE_SIZE;
-    if (player.x < 0 && room.exits.west) {
+    const margin = TILE_SIZE * 0.5;
+    if (player.x < margin && room.exits.west) {
       if (!canExit(room, "west")) {
-        player.x = 24;
+        player.x = margin + 1;
         return;
       }
       loadRoom(room.exits.west - 1, "west");
       return;
     }
-    if (player.x > CANVAS_WIDTH && room.exits.east) {
+    if (player.x > CANVAS_WIDTH - margin && room.exits.east) {
       if (!canExit(room, "east")) {
-        player.x = CANVAS_WIDTH - 24;
+        player.x = CANVAS_WIDTH - margin - 1;
         return;
       }
       loadRoom(room.exits.east - 1, "east");
       return;
     }
-    if (player.y < MAP_OFFSET_Y && room.exits.north) {
+    if (player.y < MAP_OFFSET_Y + margin && room.exits.north) {
       if (!canExit(room, "north")) {
-        player.y = MAP_OFFSET_Y + 24;
+        player.y = MAP_OFFSET_Y + margin + 1;
         return;
       }
       loadRoom(room.exits.north - 1, "north");
       return;
     }
-    if (player.y > bottom && room.exits.south) {
+    if (player.y > bottom - margin && room.exits.south) {
       if (!canExit(room, "south")) {
-        player.y = bottom - 24;
+        player.y = bottom - margin - 1;
         return;
       }
       loadRoom(room.exits.south - 1, "south");
@@ -392,6 +447,10 @@
     if (keys.has("arrowright") || keys.has("d") || touch.east) dx += 1;
     if (keys.has("arrowup") || keys.has("w") || touch.north) dy -= 1;
     if (keys.has("arrowdown") || keys.has("s") || touch.south) dy += 1;
+    player.moving = dx !== 0 || dy !== 0;
+    if (player.moving) {
+      player.walkTime += dt * 10;
+    }
     if (dx !== 0 || dy !== 0) {
       const length = Math.hypot(dx, dy);
       dx /= length;
@@ -417,7 +476,7 @@
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
-      const chaseRange = enemy.maxHealth === 12 ? 1000 : 430;
+      const chaseRange = enemy.kind === "boss" ? 1000 : 430;
       if (distance < chaseRange && distance > 1) {
         const speed = enemy.speed * dt;
         moveEntity(enemy, (dx / distance) * speed, (dy / distance) * speed, enemy.radius, false);
@@ -563,26 +622,76 @@
 
   function drawNpc(npc) {
     const position = tileCenter(npc.x, npc.y);
+    ctx.save();
+    ctx.translate(position.x, position.y);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, 23, 22, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const robe = ctx.createLinearGradient(0, -12, 0, 26);
+    robe.addColorStop(0, "#9a78c2");
+    robe.addColorStop(1, "#3d2b5c");
+    ctx.fillStyle = robe;
+    ctx.strokeStyle = "#241a38";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-13, -8);
+    ctx.quadraticCurveTo(-24, 10, -20, 24);
+    ctx.lineTo(20, 24);
+    ctx.quadraticCurveTo(24, 10, 13, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#d8b46a";
+    ctx.fillRect(-15, 5, 30, 4);
     ctx.fillStyle = "#6b4f8a";
     ctx.beginPath();
-    ctx.arc(position.x, position.y, 20, 0, Math.PI * 2);
+    ctx.arc(-17, 1, 6, 0, Math.PI * 2);
+    ctx.arc(17, 1, 6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#f2c9a0";
+    const skin = ctx.createRadialGradient(-4, -24, 2, 0, -18, 14);
+    skin.addColorStop(0, "#ffe0bd");
+    skin.addColorStop(1, "#d9a77c");
+    ctx.fillStyle = skin;
     ctx.beginPath();
-    ctx.arc(position.x, position.y - 13, 10, 0, Math.PI * 2);
+    ctx.arc(0, -18, 12, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = "#4b356d";
+    ctx.beginPath();
+    ctx.arc(0, -22, 13, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = "#2b2135";
+    ctx.beginPath();
+    ctx.arc(-4, -17, 1.5, 0, Math.PI * 2);
+    ctx.arc(4, -17, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#8a5a33";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(23, -26);
+    ctx.lineTo(23, 26);
+    ctx.stroke();
+    ctx.fillStyle = "#f6c86b";
+    ctx.beginPath();
+    ctx.arc(23, -28, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     if (player && Math.hypot(player.x - position.x, player.y - position.y) < 110) {
-      ctx.fillStyle = "#fff";
-      ctx.font = "16px system-ui, sans-serif";
+      ctx.font = "600 16px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(npc.name, position.x, position.y - 38);
+      const width = ctx.measureText(npc.name).width;
+      ctx.fillStyle = "rgba(5, 10, 18, 0.78)";
+      ctx.fillRect(position.x - width / 2 - 8, position.y - 64, width + 16, 26);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(npc.name, position.x, position.y - 46);
     }
   }
 
   function drawEnemy(enemy, timestamp) {
     ctx.save();
     ctx.translate(enemy.x, enemy.y);
-    if (enemy.maxHealth === 12) {
+    if (enemy.kind === "boss") {
       const gradient = ctx.createRadialGradient(0, 0, 4, 0, 0, 48);
       gradient.addColorStop(0, "#ff6b9a");
       gradient.addColorStop(0.45, "#5b1746");
@@ -596,7 +705,7 @@
       ctx.arc(-10, -6, 4, 0, Math.PI * 2);
       ctx.arc(10, -6, 4, 0, Math.PI * 2);
       ctx.fill();
-    } else if (enemy.maxHealth === 3) {
+    } else if (enemy.kind === "wraith") {
       ctx.fillStyle = "#7652a8";
       ctx.beginPath();
       ctx.moveTo(0, -24);
@@ -619,7 +728,7 @@
     }
     ctx.restore();
     if (enemy.health < enemy.maxHealth) {
-      const width = enemy.maxHealth === 12 ? 72 : 44;
+      const width = enemy.kind === "boss" ? 72 : 44;
       ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
       ctx.fillRect(enemy.x - width / 2, enemy.y - enemy.radius - 16, width, 6);
       ctx.fillStyle = "#ff7b8a";
@@ -628,28 +737,101 @@
   }
 
   function drawPlayer(timestamp) {
+    const bob = player.moving ? Math.sin(player.walkTime) * 2 : Math.sin(timestamp / 500) * 0.6;
+    const step = player.moving ? Math.sin(player.walkTime) * 4 : 0;
     ctx.save();
     ctx.translate(player.x, player.y);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.30)";
+    ctx.beginPath();
+    ctx.ellipse(0, 23, 22, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(0, bob);
     if (player.invulnerable > 0 && Math.floor(timestamp / 90) % 2 === 0) {
       ctx.globalAlpha = 0.35;
     }
-    ctx.fillStyle = "#2f6fed";
+    ctx.fillStyle = "#17233c";
+    ctx.fillRect(-12, 12 + step, 8, 16);
+    ctx.fillRect(4, 12 - step, 8, 16);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(-14, 26 + step, 12, 6);
+    ctx.fillRect(2, 26 - step, 12, 6);
+    ctx.fillStyle = "#1e4fa3";
     ctx.beginPath();
-    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.moveTo(-17, -8);
+    ctx.lineTo(-24, 20);
+    ctx.lineTo(0, 14);
+    ctx.lineTo(24, 20);
+    ctx.lineTo(17, -8);
+    ctx.closePath();
     ctx.fill();
+    const tunic = ctx.createLinearGradient(-18, -12, 18, 18);
+    tunic.addColorStop(0, "#5b9bff");
+    tunic.addColorStop(1, "#2456b8");
+    ctx.fillStyle = tunic;
+    ctx.strokeStyle = "#17365f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-15, -10);
+    ctx.quadraticCurveTo(0, -18, 15, -10);
+    ctx.lineTo(18, 14);
+    ctx.quadraticCurveTo(0, 22, -18, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#f6c86b";
+    ctx.fillRect(-16, 6, 32, 5);
+    ctx.fillStyle = "#7a4b21";
+    ctx.fillRect(-3, 5, 6, 7);
     ctx.fillStyle = "#f2c9a0";
     ctx.beginPath();
-    ctx.arc(0, -13, 10, 0, Math.PI * 2);
+    ctx.arc(-18, 0, 5, 0, Math.PI * 2);
+    ctx.arc(18, 0, 5, 0, Math.PI * 2);
     ctx.fill();
+    const skin = ctx.createRadialGradient(-4, -28, 2, 0, -22, 15);
+    skin.addColorStop(0, "#ffe0bd");
+    skin.addColorStop(1, "#d9a77c");
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.arc(0, -22, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#3b2a22";
+    ctx.beginPath();
+    ctx.arc(0, -24, 12, Math.PI, 0);
+    ctx.fill();
+    if (player.facing !== "north") {
+      const offset = player.facing === "west" ? -3 : player.facing === "east" ? 3 : 0;
+      ctx.fillStyle = "#17233c";
+      ctx.beginPath();
+      ctx.arc(-4 + offset, -20, 1.5, 0, Math.PI * 2);
+      ctx.arc(4 + offset, -20, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
     const angle = directions[player.facing].angle;
+    ctx.save();
     ctx.rotate(angle);
-    ctx.strokeStyle = "#f6c86b";
+    ctx.strokeStyle = "#6b4a2a";
     ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(14, 0);
-    ctx.lineTo(34, 0);
+    ctx.lineTo(22, 0);
     ctx.stroke();
+    ctx.strokeStyle = "#f6c86b";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(20, -6);
+    ctx.lineTo(20, 6);
+    ctx.stroke();
+    const blade = ctx.createLinearGradient(22, 0, 46, 0);
+    blade.addColorStop(0, "#fff4c2");
+    blade.addColorStop(1, "#b9c7d9");
+    ctx.strokeStyle = blade;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.lineTo(46, 0);
+    ctx.stroke();
+    ctx.restore();
     ctx.restore();
     if (player.attackTimer > 0) {
       const angle = directions[player.facing].angle;
@@ -702,7 +884,7 @@
       advanceDialogue();
       return;
     }
-    if (state === "title" && key === "enter") {
+    if (state === "title" && key === "enter" && event.target.tagName !== "BUTTON") {
       startGame();
       return;
     }
@@ -753,6 +935,10 @@
     });
   });
 
+  difficultyButtons.forEach((button) => {
+    button.addEventListener("click", () => selectDifficulty(button.dataset.difficulty));
+  });
+
   startButton.addEventListener("click", () => {
     if (overlayAction === "start" || overlayAction === "restart") {
       startGame();
@@ -761,16 +947,10 @@
 
   dialogueButton.addEventListener("click", advanceDialogue);
 
-  startButton.disabled = true;
-  overlayText.textContent = "Chargement des textures HD...";
+  selectDifficulty("normal");
   loadRoom(0);
-  loadTextures()
-    .then(() => {
-      startButton.disabled = false;
-      overlayText.textContent = "Le ciel s’éteint au-dessus du village. Traverse dix salles, rallume les trois lanternes et scelle la Faille.";
-    })
-    .catch((error) => {
-      overlayText.textContent = error.message;
-    });
+  loadTextures().catch(() => {
+    overlayText.textContent = "Les textures HD sont indisponibles ; le rendu de secours est utilisé.";
+  });
   requestAnimationFrame(frame);
 })();

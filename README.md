@@ -4,9 +4,10 @@ Jeu de RPG d'action original jouable dans le navigateur. L'histoire, les personn
 
 ## Contenu
 
-- Exactement 10 salles reliées entre elles
+- Exactement 10 salles reliées entre elles avec des transitions facilitées
+- Un écran titre avec les difficultés Facile, Normal et Difficile
 - Une histoire originale autour des trois lanternes d'Auralis
-- Des ennemis, des dialogues et un boss final
+- Des ennemis, des dialogues, des personnages détaillés et un boss final
 - Des textures HD 1K sous licence CC0
 - Des commandes clavier, souris et tactiles pour iPad
 

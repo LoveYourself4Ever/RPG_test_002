@@ -16,8 +16,8 @@ const ROOMS = [
     spawn: { x: 3, y: 5 },
     obstacles: [
       { x: 6, y: 2, w: 3, h: 2 },
-      { x: 12, y: 6, w: 3, h: 2 },
-      { x: 9, y: 4, w: 2, h: 2 }
+      { x: 12, y: 7, w: 3, h: 2 },
+      { x: 9, y: 2, w: 2, h: 2 }
     ],
     enemies: [],
     npcs: [
