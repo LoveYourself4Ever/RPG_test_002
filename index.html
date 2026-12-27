@@ -23,10 +23,18 @@
     <main id="game-shell">
       <canvas id="game" width="1280" height="720" aria-label="Jeu Les Lanternes d'Auralis"></canvas>
       <section id="overlay" class="overlay">
-        <p class="eyebrow">RPG d'action original</p>
-        <h1>Les Lanternes d'Auralis</h1>
-        <p id="overlay-text">Le ciel s'éteint au-dessus du village. Traverse dix salles, rallume les trois lanternes et scelle la Faille.</p>
-        <button id="start-button" type="button">Commencer l'aventure</button>
+        <div class="title-card">
+          <p class="eyebrow">RPG d'action original</p>
+          <h1>Les Lanternes d'Auralis</h1>
+          <p id="overlay-text">Le ciel s'éteint au-dessus du village. Traverse quinze salles, rallume les trois lanternes et scelle la Faille.</p>
+          <div class="difficulty-menu" role="group" aria-label="Choix de la difficulté">
+            <button type="button" class="difficulty-button" data-difficulty="easy" aria-pressed="false">Facile</button>
+            <button type="button" class="difficulty-button selected" data-difficulty="normal" aria-pressed="true">Normal</button>
+            <button type="button" class="difficulty-button" data-difficulty="hard" aria-pressed="false">Difficile</button>
+          </div>
+          <p id="difficulty-description" class="difficulty-description">Une aventure équilibrée pour découvrir l’histoire.</p>
+          <button id="start-button" type="button">Commencer l'aventure</button>
+        </div>
       </section>
       <section id="dialogue" class="dialogue hidden" aria-live="polite">
         <strong id="dialogue-speaker"></strong>
