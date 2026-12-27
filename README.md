@@ -4,9 +4,9 @@ Jeu de RPG d'action original jouable dans le navigateur. L'histoire, les personn
 
 ## Contenu
 
-- Exactement 10 salles reliées entre elles avec des transitions facilitées
+- Exactement 15 salles reliées entre elles avec des transitions facilitées
 - Un écran titre avec les difficultés Facile, Normal et Difficile
-- Une histoire originale autour des trois lanternes d'Auralis
+- Une histoire originale avec les villages d’Auralis et de Nacre, autour des trois lanternes
 - Des ennemis, des dialogues, des personnages détaillés et un boss final
 - Des textures HD 1K sous licence CC0
 - Des sprites HD texturés pour le héros, les PNJ et les monstres
@@ -30,7 +30,7 @@ Ouvre ensuite [http://localhost:8000](http://localhost:8000). Tu peux utiliser n
 - Dialogue : `Espace`, `Entrée` ou bouton Continuer
 - iPad et tactile : utilise les boutons à l'écran
 
-Rallume les lanternes des salles 3, 6 et 9 pour ouvrir le passage vers la salle 10.
+Rallume les lanternes des salles 3, 6 et 9 pour ouvrir le passage vers les salles suivantes jusqu’au boss final en salle 15.
 
 ## Vérifications
 

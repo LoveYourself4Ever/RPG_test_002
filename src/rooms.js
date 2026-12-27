@@ -229,11 +229,132 @@ const ROOMS = [
   },
   {
     id: 10,
+    name: "Village de Nacre",
+    floor: "paving",
+    wall: "rock",
+    tint: "rgba(246, 200, 107, 0.10)",
+    exits: { west: 9, east: 11 },
+    spawn: { x: 3, y: 5 },
+    obstacles: [
+      { x: 6, y: 2, w: 3, h: 2 },
+      { x: 12, y: 7, w: 3, h: 2 },
+      { x: 9, y: 2, w: 2, h: 2 }
+    ],
+    enemies: [],
+    npcs: [
+      {
+        x: 5,
+        y: 5,
+        name: "Marchande Liora",
+        dialogue: [
+          "Bienvenue à Nacre, dernier village avant la Faille.",
+          "Les lanternes d’Auralis ont ouvert le chemin, mais les ombres ont envahi nos rues."
+        ]
+      }
+    ],
+    intro: "Nacre, dernier village avant la Faille. Les habitants t’attendent près de la place."
+  },
+  {
+    id: 11,
+    name: "Marché des Lanternes",
+    floor: "paving",
+    wall: "rock",
+    tint: "rgba(246, 200, 107, 0.08)",
+    exits: { west: 10, east: 12 },
+    spawn: { x: 3, y: 5 },
+    obstacles: [
+      { x: 5, y: 2, w: 2, h: 1 },
+      { x: 5, y: 7, w: 2, h: 1 },
+      { x: 12, y: 2, w: 2, h: 1 },
+      { x: 12, y: 7, w: 2, h: 1 }
+    ],
+    enemies: [
+      { x: 9, y: 4, type: "shade" },
+      { x: 15, y: 6, type: "shade" }
+    ],
+    npcs: [
+      {
+        x: 10,
+        y: 5,
+        name: "Forgeron Bastien",
+        dialogue: [
+          "Mon marteau est brisé, mais ma lame peut encore briser les ombres.",
+          "Avance prudemment : la Faille sent ta lumière."
+        ]
+      }
+    ],
+    intro: "Le marché de Nacre est envahi par les ombres."
+  },
+  {
+    id: 12,
+    name: "Catacombes de Lumen",
+    floor: "ground",
+    wall: "rock",
+    tint: "rgba(140, 120, 190, 0.14)",
+    exits: { west: 11, east: 13 },
+    spawn: { x: 3, y: 5 },
+    obstacles: [
+      { x: 4, y: 2, w: 1, h: 4 },
+      { x: 8, y: 5, w: 4, h: 1 },
+      { x: 14, y: 2, w: 1, h: 4 }
+    ],
+    enemies: [
+      { x: 10, y: 3, type: "wraith" },
+      { x: 16, y: 7, type: "shade" }
+    ],
+    npcs: [],
+    intro: "Les catacombes gardent les souvenirs de Lumen."
+  },
+  {
+    id: 13,
+    name: "Pont des Songes",
+    floor: "paving",
+    wall: "rock",
+    tint: "rgba(100, 140, 180, 0.12)",
+    exits: { west: 12, east: 14 },
+    spawn: { x: 3, y: 5 },
+    obstacles: [
+      { x: 6, y: 2, w: 2, h: 2 },
+      { x: 6, y: 7, w: 2, h: 2 },
+      { x: 12, y: 2, w: 2, h: 2 },
+      { x: 12, y: 7, w: 2, h: 2 }
+    ],
+    enemies: [
+      { x: 9, y: 3, type: "wraith" },
+      { x: 15, y: 5, type: "wraith" }
+    ],
+    npcs: [],
+    intro: "Le pont des songes relie les rêves aux souvenirs."
+  },
+  {
+    id: 14,
+    name: "Antichambre de la Faille",
+    floor: "paving",
+    wall: "rock",
+    tint: "rgba(190, 70, 110, 0.16)",
+    exits: { west: 13, east: 15 },
+    spawn: { x: 3, y: 5 },
+    obstacles: [
+      { x: 7, y: 2, w: 1, h: 2 },
+      { x: 7, y: 7, w: 1, h: 2 },
+      { x: 12, y: 2, w: 1, h: 2 },
+      { x: 12, y: 7, w: 1, h: 2 }
+    ],
+    enemies: [
+      { x: 9, y: 4, type: "wraith" },
+      { x: 15, y: 5, type: "wraith" },
+      { x: 16, y: 7, type: "shade" }
+    ],
+    npcs: [],
+    intro: "La Faille est tout proche. Prépare ta lame."
+  },
+  {
+    id: 15,
     name: "Cœur de la Faille",
     floor: "paving",
     wall: "rock",
     tint: "rgba(190, 70, 110, 0.18)",
-    exits: { west: 9 },
+    exits: { west: 14 },
     spawn: { x: 3, y: 5 },
     obstacles: [
       { x: 7, y: 2, w: 1, h: 2 },

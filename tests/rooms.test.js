@@ -3,8 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { ROOMS, ROOM_WIDTH, ROOM_HEIGHT } = require("../src/rooms.js");
 
-assert.equal(ROOMS.length, 10, "Le jeu doit contenir exactement dix salles");
-assert.deepEqual(ROOMS.map((room) => room.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+assert.equal(ROOMS.length, 15, "Le jeu doit contenir exactement quinze salles");
+assert.deepEqual(ROOMS.map((room) => room.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
 const opposite = { north: "south", south: "north", east: "west", west: "east" };
 assert.equal(ROOMS[0].exits.east, 2, "La première salle doit avoir une sortie vers l’est");
@@ -41,7 +41,7 @@ for (const y of [5, 6]) {
 
 const lanternRooms = ROOMS.filter((room) => room.lantern).map((room) => room.id);
 assert.deepEqual(lanternRooms, [3, 6, 9], "Les trois lanternes doivent être dans les salles 3, 6 et 9");
-assert.equal(ROOMS[9].enemies.filter((enemy) => enemy.type === "boss").length, 1, "La salle 10 doit contenir le boss");
+assert.equal(ROOMS[14].enemies.filter((enemy) => enemy.type === "boss").length, 1, "La salle 15 doit contenir le boss");
 
 for (const file of ["ground037_color.jpg", "rock030_color.jpg", "pavingstones070_color.jpg", "fabric030_color.jpg"]) {
   const asset = path.join(__dirname, "..", "assets", "textures", file);
@@ -61,4 +61,4 @@ for (const difficulty of ["easy", "normal", "hard"]) {
   assert.match(html, new RegExp(`data-difficulty="${difficulty}"`), `Difficulté manquante : ${difficulty}`);
 }
 
-console.log("Tests réussis : 10 salles accessibles, menu titre, 3 difficultés, sprites HD, boss et textures présentes.");
+console.log("Tests réussis : 15 salles accessibles, menu titre, 3 difficultés, sprites HD, boss et textures présentes.");

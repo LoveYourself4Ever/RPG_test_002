@@ -195,7 +195,7 @@
         };
       })
       .filter((enemy) => !enemy.dead);
-    roomName.textContent = `${room.id} / 10 — ${room.name}`;
+    roomName.textContent = `${room.id} / 15 — ${room.name}`;
     updateHUD();
     if (state === "playing" && !visitedRooms.has(room.id)) {
       visitedRooms.add(room.id);
